@@ -1,0 +1,546 @@
+/* ============================================================
+   VARIABLES
+   ============================================================ */
+
+:root {
+  /* Fonts */
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* Colors */
+  --color-bg: #f9fafc;
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #565656;
+  --color-text-muted: #8a8a8a;
+  --color-border: #e2e2e0;
+  --color-placeholder: #dcdcda;
+  --color-link: #1a1a1a;
+
+  /* Type scale */
+  --fs-title: 28px;
+  --fs-h2: 1.05rem;
+  --fs-body: 14px;
+  --fs-caption: 14px;
+
+  /* Font weights */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  /* Spacing */
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+  --space-2xl: 6rem;
+
+  /* Layout */
+  --content-max-width: 896px;
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg);
+  line-height: 1.5;
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: url("paper2.png");
+  background-repeat: repeat;
+  background-size: 450px 450px;
+  mix-blend-mode: multiply;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ============================================================
+   GRAINIENT BACKGROUND BLOB
+   A soft, grainy gradient blob (see grainient-blob.js) drifting
+   behind the page content. z-index: -1 relies on body's
+   isolation: isolate above so it stays local instead of racing
+   the browser's root canvas paint (same fix as body::before).
+   ============================================================ */
+
+.grainient-drift {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.grainient-wrap {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  filter: blur(40px);
+  opacity: 0.1;
+  mix-blend-mode: multiply;
+  animation: grainient-morph 15s ease-in-out infinite;
+}
+
+.grainient-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes grainient-morph {
+  0%   { border-radius: 58% 42% 35% 65% / 55% 35% 65% 45%; }
+  20%  { border-radius: 42% 58% 65% 35% / 45% 65% 35% 55%; }
+  40%  { border-radius: 65% 35% 45% 55% / 60% 40% 60% 40%; }
+  60%  { border-radius: 35% 65% 55% 45% / 40% 60% 40% 60%; }
+  80%  { border-radius: 55% 45% 40% 60% / 65% 35% 55% 45%; }
+  100% { border-radius: 58% 42% 35% 65% / 55% 35% 65% 45%; }
+}
+
+/* ============================================================
+   CURSOR TRAIL
+   ============================================================ */
+
+.cursor-trail {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.cursor-trail-star {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--color-text-primary);
+  will-change: transform;
+}
+
+/* ============================================================
+   TYPOGRAPHY
+   All font styles for the page live here, labeled by role.
+   Component rules below handle layout/color only.
+   ============================================================ */
+
+/* Title — the large hero headline */
+.text-title {
+  font-family: var(--font-sans);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-title);
+  line-height: 1.35;
+}
+
+.text-title strong {
+  font-weight: var(--fw-semibold);
+}
+
+/* H2 — section headings ("Work experience", "Projects", footer heading) */
+.text-h2 {
+  font-family: var(--font-sans);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-h2);
+}
+
+/* H3 — small subheadings (project card titles) */
+.text-h3 {
+  font-family: var(--font-sans);
+  font-weight: var(--fw-medium);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Body — default running text */
+.text-body {
+  font-family: var(--font-sans);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+}
+
+/* Body medium — emphasized inline labels (e.g. job titles) */
+.text-body-medium {
+  font-family: var(--font-sans);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+}
+
+/* Caption — small monospace meta text (dates, playground note) */
+.text-caption {
+  font-family: var(--font-mono);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-caption);
+  letter-spacing: -0.01em;
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+
+.page {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 4rem 1.5rem 4rem;
+}
+
+.section {
+  margin-top: var(--space-2xl);
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-xl);
+}
+
+.sparkle-icon {
+  display: block;
+}
+
+.moon-icon {
+  display: none;
+  color: var(--color-text-muted);
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+
+.hero {
+  padding-top: 2rem;
+}
+
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border: 1px solid #34c759;
+  border-radius: 100px;
+  color: rgba(26, 26, 26, 0.7);
+  font-size: 12px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #34c759;
+}
+
+.hero-title {
+  color: var(--color-text-primary);
+  max-width: 75%;
+}
+
+.typing-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 1px;
+  background-color: var(--color-text-primary);
+  vertical-align: -0.1em;
+  animation: cursor-blink 0.9s step-start infinite;
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.hero-subtitle {
+  color: rgba(26, 26, 26, 0.53);
+  margin-top: var(--space-md);
+}
+
+/* ============================================================
+   SECTION TITLES
+   ============================================================ */
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.section-title-row .section-title {
+  margin-bottom: 0;
+}
+
+.section-title {
+  color: var(--color-text-primary);
+  margin-bottom: 16px;
+}
+
+/* ============================================================
+   WORK EXPERIENCE
+   ============================================================ */
+
+.experience-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.experience-row {
+  display: grid;
+  grid-template-columns: 80px 220px 1fr;
+  gap: var(--space-md);
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(26, 26, 26, 0.12);
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+.experience-list:has(.experience-row:hover) .experience-row:not(:hover) {
+  opacity: 0.5;
+}
+
+.experience-row:last-child {
+  border-bottom: 1px solid rgba(26, 26, 26, 0.12);
+}
+
+.experience-date {
+  color: rgba(26, 26, 26, 0.53);
+}
+
+.experience-role {
+  color: var(--color-text-primary);
+}
+
+.experience-desc {
+  color: rgba(26, 26, 26, 0.73);
+}
+
+/* ============================================================
+   PROJECTS
+   ============================================================ */
+
+.project-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding-top: 12px;
+}
+
+.icon-arrow {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.project-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  background-color: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(26, 26, 26, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.project-card:hover {
+  border-color: rgba(26, 26, 26, 0.2);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.project-thumb-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.project-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background-color: var(--color-placeholder);
+  transition: transform 0.2s linear;
+}
+
+.project-thumb-shopify {
+  background-color: rgba(169, 222, 178, 0.25);
+  filter: saturate(0.1);
+  transition: background-color 0.2s ease-in, filter 0.2s ease-in, transform 0.2s linear;
+}
+
+.project-card:hover .project-thumb-shopify {
+  background-color: rgba(169, 222, 178, 1);
+  filter: saturate(1);
+}
+
+.project-thumb-messenger {
+  background-color: rgba(160, 208, 253, 0.25);
+  filter: saturate(0.1);
+  transition: background-color 0.2s ease-in, filter 0.2s ease-in, transform 0.2s linear;
+}
+
+.project-card:hover .project-thumb-messenger {
+  background-color: rgba(160, 208, 253, 1);
+  filter: saturate(1);
+}
+
+.project-shot {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  width: 85%;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  filter: drop-shadow(0 4px 32px rgba(0, 0, 0, 0.03));
+  transition: filter 0.2s ease-in;
+}
+
+.project-card:hover .project-shot {
+  filter: drop-shadow(0 4px 32px rgba(0, 0, 0, 0.1));
+}
+
+.project-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+
+.project-card:hover .project-cta {
+  opacity: 1;
+}
+
+.project-card:hover .project-thumb {
+  transform: scale(1.03);
+}
+
+.project-body {
+  padding: 16px;
+  background-color: rgba(255, 255, 255, 0.3);
+  border-top: 1px solid rgba(26, 26, 26, 0.1);
+}
+
+.project-caption {
+  color: var(--color-text-primary);
+}
+
+.project-icons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.project-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+  transition: color 0.2s ease-in;
+}
+
+.project-card:hover .project-icon-meta {
+  color: #0467DF;
+}
+
+.project-card:hover .project-icon-whatsapp {
+  color: #25D366;
+}
+
+.project-card:hover .project-icon-shopify {
+  color: #7AB55C;
+}
+
+.project-card:hover .project-icon-messenger {
+  color: #0866FF;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+
+.site-footer {
+  margin-top: var(--space-2xl);
+}
+
+.footer-links {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.footer-link {
+  color: var(--color-link);
+}
+
+.footer-link:hover {
+  text-decoration: underline;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .text-title {
+    font-size: 1.8rem;
+  }
+
+  .experience-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-xs);
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-title {
+    max-width: 100%;
+  }
+}
