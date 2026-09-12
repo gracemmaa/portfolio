@@ -331,7 +331,7 @@ a {
   transition: opacity 0.2s ease;
 }
 
-.experience-list:has(.experience-row:hover) .experience-row:not(:hover) {
+.experience-list.has-hover .experience-row:not(.is-hovered) {
   opacity: 0.5;
 }
 
