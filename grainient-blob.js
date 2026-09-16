@@ -288,7 +288,12 @@ void main(){
         minX = contentLeft - margin;
         maxX = contentRight - this.size + margin;
         minY = contentTop - margin;
-        maxY = contentBottom - this.size + margin;
+        // No overshoot margin on the bottom bound specifically — unlike
+        // the other edges, overflow-x:hidden can't clip a vertical
+        // overshoot here, so letting the blob's bottom edge pass
+        // contentBottom would genuinely extend the page's scrollable
+        // height instead of just looking like it bounced past the edge.
+        maxY = contentBottom - this.size;
       } else {
         const margin = this.size * 0.3;
         minX = -margin;
@@ -339,10 +344,10 @@ void main(){
 
   const blob = new Blob(
     window.innerWidth * -0.08,
-    window.innerHeight * 0.22,
+    window.innerHeight * 0.06,
     targetBlobSize(),
-    Math.cos(0.15) * 88,
-    Math.sin(0.15) * 88
+    Math.cos(0.15) * 92,
+    Math.sin(0.15) * 92
   );
 
   if (!blob.gl) return;
