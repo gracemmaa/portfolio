@@ -144,7 +144,6 @@ a {
   position: absolute;
   top: 0;
   left: 0;
-  color: var(--color-text-primary);
   will-change: transform;
 }
 

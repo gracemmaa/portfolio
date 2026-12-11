@@ -9,11 +9,36 @@ document.addEventListener('DOMContentLoaded', () => {
   const isTouchOnly = window.matchMedia('(hover: none)').matches;
   if (prefersReducedMotion || isTouchOnly) return;
 
-  const STAR_COUNT = 4;
-  const MIN_SIZE = 10;
+  const STAR_COUNT = 8;
+  const MIN_SIZE = 8;
   const MAX_SIZE = 22;
 
   const STAR_PATH = 'M12 2 L13.8 9.2 L21 11 L13.8 12.8 L12 20 L10.2 12.8 L3 11 L10.2 9.2 Z';
+
+  // Same gradient stops used by the floating blob, so the trail reads as
+  // part of the same color system.
+  const GRADIENT_STOPS = ['#5252FF', '#529AFF', '#E15CFF'];
+
+  const hexToRgb = (hex) => {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result
+      ? [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)]
+      : [0, 0, 0];
+  };
+  const GRADIENT_RGB = GRADIENT_STOPS.map(hexToRgb);
+
+  function colorAt(t) {
+    const segments = GRADIENT_RGB.length - 1;
+    const scaled = t * segments;
+    const i = Math.min(Math.floor(scaled), segments - 1);
+    const localT = scaled - i;
+    const [r1, g1, b1] = GRADIENT_RGB[i];
+    const [r2, g2, b2] = GRADIENT_RGB[i + 1];
+    const r = Math.round(r1 + (r2 - r1) * localT);
+    const g = Math.round(g1 + (g2 - g1) * localT);
+    const b = Math.round(b1 + (b2 - b1) * localT);
+    return `rgb(${r}, ${g}, ${b})`;
+  }
 
   // The default arrow cursor's hotspot sits at its top-left tip, not its
   // visual center — nudge the tracked point so the trail centers on the
@@ -40,12 +65,14 @@ document.addEventListener('DOMContentLoaded', () => {
     svg.setAttribute('height', size);
     svg.classList.add('cursor-trail-star');
     const OPACITY_START = 0.55;
-    const OPACITY_END = 0.08;
+    const OPACITY_END = 0.22;
     svg.style.opacity = String(OPACITY_START - (OPACITY_START - OPACITY_END) * t);
 
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', STAR_PATH);
-    path.setAttribute('fill', 'currentColor');
+    // Bias toward the pink end of the gradient earlier in the trail, since
+    // the tail stars are small/faint and would otherwise barely show it.
+    path.setAttribute('fill', colorAt(Math.pow(t, 0.55)));
     svg.appendChild(path);
 
     container.appendChild(svg);
