@@ -267,6 +267,7 @@ a {
 .hero-title {
   color: var(--color-text-primary);
   max-width: 75%;
+  padding-block: 16px;
 }
 
 .typing-cursor {
